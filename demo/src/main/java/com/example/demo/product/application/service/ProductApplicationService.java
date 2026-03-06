@@ -3,8 +3,8 @@ package com.example.demo.product.application.service;
 import com.example.demo.product.application.usecase.ProductUseCase;
 import com.example.demo.product.domain.repository.ProductRepository;
 import com.example.demo.product.domain.model.Product;
-import com.example.demo.product.presentation.dto.request.ProductCreateRequest;
-import com.example.demo.product.presentation.dto.request.ProductUpdateRequest;
+import com.example.demo.product.presentation.dto.request.CreateProductRequest;
+import com.example.demo.product.presentation.dto.request.UpdateProductRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,21 +19,21 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProductApplicationService implements ProductUseCase {
 
-    private final ProductRepository productPersistencePort;
+    private final ProductRepository productRepository;
 
     @Override
     @Transactional
-    public Product create(ProductCreateRequest request){
+    public Product create(CreateProductRequest request, UUID actorId){
         Product product = Product.create(
-                toUuid(request.sellerId(), "sellerId"),
-            request.name(),
-                request.description(), 
+                request.sellerId(),
+                request.name(),
+                request.description(),
                 request.price(),
                 request.stock(),
                 request.status(),
-                toUuid(request.creatorId(), "creatorId")
+                actorId
         );
-        return productPersistencePort.save(product);
+        return productRepository.save(product);
     }
 
     @Override
@@ -43,12 +43,12 @@ public class ProductApplicationService implements ProductUseCase {
 
     @Override
     public List<Product> getAll() {
-        return productPersistencePort.findAll();
+        return productRepository.findAll();
     }
 
     @Override
     @Transactional
-    public Product update(UUID productId, ProductUpdateRequest request) {
+    public Product update(UUID productId, UpdateProductRequest request, UUID actorId) {
         Product product = findByIdOrThrow(productId);
         product.update(
                 request.name(),
@@ -56,7 +56,7 @@ public class ProductApplicationService implements ProductUseCase {
                 request.price(),
                 request.stock(),
                 request.status(),
-                toUuid(request.modifierId(), "modifierId")
+                actorId
         );
         return product;
     }
@@ -65,11 +65,11 @@ public class ProductApplicationService implements ProductUseCase {
     @Transactional
     public void delete(UUID productId) {
         Product product = findByIdOrThrow(productId);
-        productPersistencePort.delete(product);
+        productRepository.delete(product);
     }
 
     private Product findByIdOrThrow(UUID productId) {
-        return productPersistencePort.findById(productId)
+        return productRepository.findById(productId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
     }
 
