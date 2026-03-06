@@ -1,0 +1,103 @@
+package com.example.demo.member.application.service;
+
+import com.example.demo.member.application.exception.AlreadyExistException;
+import com.example.demo.member.application.usecase.MemberUseCase;
+import com.example.demo.member.domain.model.Member;
+import com.example.demo.member.domain.repository.MemberRepository;
+import com.example.demo.member.presentation.dto.request.CreateMemberRequest;
+import com.example.demo.member.presentation.dto.request.UpdateMemberRequest;
+import com.example.demo.member.presentation.dto.response.MemberAdminResponse;
+import com.example.demo.member.presentation.dto.response.MemberResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+public class MemberService implements MemberUseCase {
+    public final MemberRepository memberRepository;
+
+    @Override
+    @Transactional
+    public MemberResponse create(CreateMemberRequest request, UUID actorId) {
+        if (memberRepository.findByEmail(request.email()) != null) {
+            throw new AlreadyExistException("이미 가입된 이메일입니다: " + request.email());
+        }
+        Member member = Member.create(
+                request.email(),
+                request.name(),
+                request.password(),
+                request.address(),
+                request.phone()
+        );
+
+        Member saved = memberRepository.save(member);
+
+        return new MemberResponse(
+                saved.getId(),
+                saved.getName(),
+                saved.getAddress()
+        );
+    }
+
+    @Override
+    public Member update(UUID memberId, UpdateMemberRequest request, UUID actorId) {
+        return null;
+    }
+
+    @Override
+    public Member getById(UUID memberId) {
+        return null;
+    }
+
+    @Override
+    public List<MemberResponse> getAll() {
+        return memberRepository.getAll().stream().map(this::changeMemberResponseType).toList();
+    }
+
+    @Override
+    public List<MemberAdminResponse> getAdminAll() {
+        return memberRepository.getAll().stream().map(this::changeMemberAdminResponseType).toList();
+    }
+
+    @Override
+    public void delete(UUID memberId) {
+
+    }
+
+    private MemberResponse changeMemberResponseType(Member member){
+        return new MemberResponse(
+          member.getId(),
+          member.getName(),
+          member.getAddress()
+        );
+    }
+
+    private MemberAdminResponse changeMemberAdminResponseType(Member member){
+        return new MemberAdminResponse(
+                member.getId(),
+                member.getName(),
+                member.getAddress(),
+                member.getPhone(),
+                member.getStatus(),
+                member.getRegId(),
+                member.getModifyId(),
+                member.getRegDt(),
+                member.getModifyDt(),
+                member.getFlag()
+        );
+    }
+
+    private String generateRandomSalt(){
+        SecureRandom random = new SecureRandom();
+        byte[] salt = new byte[10];
+        random.nextBytes(salt);
+        return Base64.getEncoder().encodeToString(salt).substring(0, 14);
+    }
+}
