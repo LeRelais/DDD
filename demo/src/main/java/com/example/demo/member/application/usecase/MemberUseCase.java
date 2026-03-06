@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface MemberUseCase {
-    MemberResponse create(CreateMemberRequest request, UUID actorId);
+    MemberResponse save(CreateMemberRequest request, UUID actorId);
 
     Member update(UUID memberId, UpdateMemberRequest request, UUID actorId);
 

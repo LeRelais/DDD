@@ -37,7 +37,7 @@ public class MemberController {
             @Parameter(description = "요청자 UUID")
             @RequestHeader("X-Actor-Id") UUID actorId,
             @Valid @RequestBody CreateMemberRequest request){
-        MemberResponse response = memberUseCase.create(request, actorId);
+        MemberResponse response = memberUseCase.save(request, actorId);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

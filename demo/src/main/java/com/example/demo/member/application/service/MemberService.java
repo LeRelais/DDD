@@ -9,6 +9,8 @@ import com.example.demo.member.presentation.dto.request.UpdateMemberRequest;
 import com.example.demo.member.presentation.dto.response.MemberAdminResponse;
 import com.example.demo.member.presentation.dto.response.MemberResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,10 +27,16 @@ public class MemberService implements MemberUseCase {
 
     @Override
     @Transactional
-    public MemberResponse create(CreateMemberRequest request, UUID actorId) {
+    public MemberResponse save(CreateMemberRequest request, UUID actorId) {
         if (memberRepository.findByEmail(request.email()) != null) {
             throw new AlreadyExistException("이미 가입된 이메일입니다: " + request.email());
         }
+        if (memberRepository.findByPhone(request.phone()) != null) {
+            throw new AlreadyExistException("이미 가입된 핸드폰입니다: " + request.email());
+        }
+        SecureRandom random = new SecureRandom();
+        byte[] saltkey = random.generateSeed(14);
+
         Member member = Member.create(
                 request.email(),
                 request.name(),
@@ -37,12 +45,16 @@ public class MemberService implements MemberUseCase {
                 request.phone()
         );
 
-        Member saved = memberRepository.save(member);
+        member.setSaltKey(Base64.getEncoder().encodeToString(saltkey));
+        PasswordEncoder encoder = new BCryptPasswordEncoder();
+        member.setPassword(encoder.encode(request.password()+member.getSaltKey()));
+
+        memberRepository.save(member);
 
         return new MemberResponse(
-                saved.getId(),
-                saved.getName(),
-                saved.getAddress()
+                member.getId(),
+                member.getName(),
+                member.getAddress()
         );
     }
 
