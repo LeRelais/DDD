@@ -16,3 +16,6 @@ spring:
       path: /swagger-ui.html
     api-docs:
       path: /v3/api-docs
+  logging:
+    level:
+      com.example.demo.product.infrastructure.event: DEBUG

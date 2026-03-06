@@ -1,8 +1,7 @@
-package com.example.demo.product.infrastructure.persistence.command;
+package com.example.demo.product.infrastructure.persistence;
 
-import com.example.demo.product.domain.repository.command.ProductCommandRepository;
+import com.example.demo.product.domain.repository.ProductRepository;
 import com.example.demo.product.domain.model.Product;
-import com.example.demo.product.infrastructure.persistence.ProductJpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -10,11 +9,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public class ProductCommandRepositoryAdapter implements ProductCommandRepository {
+public class ProductRepositoryAdapter implements ProductRepository {
 
     private final ProductJpaRepository productJpaRepository;
 
-    public ProductCommandRepositoryAdapter(ProductJpaRepository productJpaRepository) {
+    public ProductRepositoryAdapter(ProductJpaRepository productJpaRepository) {
         this.productJpaRepository = productJpaRepository;
     }
 
@@ -26,6 +25,11 @@ public class ProductCommandRepositoryAdapter implements ProductCommandRepository
     @Override
     public Optional<Product> findById(UUID productId) {
         return productJpaRepository.findById(productId);
+    }
+
+    @Override
+    public List<Product> findAll() {
+        return productJpaRepository.findAll();
     }
 
     @Override
