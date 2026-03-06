@@ -1,8 +1,9 @@
-package com.example.demo.product.application.service;
+package com.example.demo.product.application.command.service;
 
-import com.example.demo.product.application.usecase.ProductUseCase;
-import com.example.demo.product.domain.repository.ProductRepository;
+import com.example.demo.product.application.command.usecase.ProductCommandUseCase;
+import com.example.demo.product.domain.repository.command.ProductCommandRepository;
 import com.example.demo.product.domain.model.Product;
+import com.example.demo.product.domain.repository.query.ProductQueryRepository;
 import com.example.demo.product.presentation.dto.request.CreateProductRequest;
 import com.example.demo.product.presentation.dto.request.UpdateProductRequest;
 import lombok.RequiredArgsConstructor;
@@ -11,15 +12,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
-public class ProductApplicationService implements ProductUseCase {
+public class ProductCommandService implements ProductCommandUseCase {
 
-    private final ProductRepository productRepository;
+    private final ProductCommandRepository productCommandRepository;
+    private final ProductQueryRepository productQueryRepository;
 
     @Override
     @Transactional
@@ -33,17 +34,7 @@ public class ProductApplicationService implements ProductUseCase {
                 request.status(),
                 actorId
         );
-        return productRepository.save(product);
-    }
-
-    @Override
-    public Product getById(UUID productId) {
-        return findByIdOrThrow(productId);
-    }
-
-    @Override
-    public List<Product> getAll() {
-        return productRepository.findAll();
+        return productCommandRepository.save(product);
     }
 
     @Override
@@ -65,11 +56,11 @@ public class ProductApplicationService implements ProductUseCase {
     @Transactional
     public void delete(UUID productId) {
         Product product = findByIdOrThrow(productId);
-        productRepository.delete(product);
+        productCommandRepository.delete(product);
     }
 
     private Product findByIdOrThrow(UUID productId) {
-        return productRepository.findById(productId)
+        return productCommandRepository.findById(productId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
     }
 

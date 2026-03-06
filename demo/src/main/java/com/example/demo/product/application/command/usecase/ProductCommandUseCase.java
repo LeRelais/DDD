@@ -1,4 +1,4 @@
-package com.example.demo.product.application.usecase;
+package com.example.demo.product.application.command.usecase;
 
 import com.example.demo.product.domain.model.Product;
 import com.example.demo.product.presentation.dto.request.CreateProductRequest;
@@ -7,12 +7,8 @@ import com.example.demo.product.presentation.dto.request.UpdateProductRequest;
 import java.util.List;
 import java.util.UUID;
 
-public interface ProductUseCase {
+public interface ProductCommandUseCase {
     Product create(CreateProductRequest request, UUID actorId);
-
-    Product getById(UUID productId);
-
-    List<Product> getAll();
 
     Product update(UUID productId, UpdateProductRequest request, UUID actorId);
 

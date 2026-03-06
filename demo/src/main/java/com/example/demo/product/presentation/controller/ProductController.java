@@ -1,6 +1,7 @@
 package com.example.demo.product.presentation.controller;
 
-import com.example.demo.product.application.usecase.ProductUseCase;
+import com.example.demo.product.application.command.usecase.ProductCommandUseCase;
+import com.example.demo.product.application.query.usecase.ProductQueryUseCase;
 import com.example.demo.product.domain.model.Product;
 import com.example.demo.product.presentation.dto.request.CreateProductRequest;
 import com.example.demo.product.presentation.dto.request.UpdateProductRequest;
@@ -23,10 +24,12 @@ import java.util.UUID;
 @RequestMapping("/api/products")
 public class ProductController {
 
-    private final ProductUseCase productUseCase;
+    private final ProductCommandUseCase productCommandUseCase;
+    private final ProductQueryUseCase productQueryUseCase;
 
-    public ProductController(ProductUseCase productUseCase) {
-        this.productUseCase = productUseCase;
+    public ProductController(ProductCommandUseCase productCommandUseCase, ProductQueryUseCase productQueryUseCase) {
+        this.productCommandUseCase = productCommandUseCase;
+        this.productQueryUseCase = productQueryUseCase;
     }
 
     @PostMapping
@@ -41,7 +44,7 @@ public class ProductController {
             @RequestHeader("X-Actor-Id") UUID actorId,
             @Valid @RequestBody CreateProductRequest request
     ) {
-        Product created = productUseCase.create(request, actorId);
+        Product created = productCommandUseCase.create(request, actorId);
         return ResponseEntity.status(HttpStatus.CREATED).body(ProductResponse.from(created));
     }
 
@@ -53,7 +56,7 @@ public class ProductController {
             @ApiResponse(responseCode = "404", description = "상품 없음")
     })
     public ProductResponse getById(@Parameter(description = "상품 UUID") @PathVariable UUID productId) {
-        return ProductResponse.from(productUseCase.getById(productId));
+        return ProductResponse.from(productQueryUseCase.getById(productId));
     }
 
     @GetMapping
@@ -62,7 +65,7 @@ public class ProductController {
             @ApiResponse(responseCode = "200", description = "조회 성공")
     })
     public List<ProductResponse> getAll() {
-        return productUseCase.getAll().stream()
+        return productQueryUseCase.getAll().stream()
                 .map(ProductResponse::from)
                 .toList();
     }
@@ -79,7 +82,7 @@ public class ProductController {
             @Parameter(description = "요청자 UUID") @RequestHeader("X-Actor-Id") UUID actorId,
             @Valid @RequestBody UpdateProductRequest request
     ) {
-        Product updated = productUseCase.update(productId, request, actorId);
+        Product updated = productCommandUseCase.update(productId, request, actorId);
         return ProductResponse.from(updated);
     }
 
@@ -90,7 +93,7 @@ public class ProductController {
             @ApiResponse(responseCode = "404", description = "상품 없음")
     })
     public ResponseEntity<Void> delete(@Parameter(description = "상품 UUID") @PathVariable UUID productId) {
-        productUseCase.delete(productId);
+        productCommandUseCase.delete(productId);
         return ResponseEntity.noContent().build();
     }
 }
