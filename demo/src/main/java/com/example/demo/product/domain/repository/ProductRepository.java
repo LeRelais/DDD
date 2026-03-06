@@ -1,12 +1,12 @@
-package com.example.demo.product.application.port.out;
+package com.example.demo.product.domain.repository;
 
-import com.example.demo.product.domain.Product;
+import com.example.demo.product.domain.model.Product;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ProductPersistencePort {
+public interface ProductRepository {
     Product save(Product product);
 
     Optional<Product> findById(UUID productId);

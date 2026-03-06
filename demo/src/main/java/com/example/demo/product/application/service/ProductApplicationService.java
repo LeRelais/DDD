@@ -1,10 +1,10 @@
 package com.example.demo.product.application.service;
 
-import com.example.demo.product.application.port.in.ProductUseCase;
-import com.example.demo.product.application.port.out.ProductPersistencePort;
-import com.example.demo.product.domain.Product;
-import com.example.demo.product.dto.ProductCreateRequest;
-import com.example.demo.product.dto.ProductUpdateRequest;
+import com.example.demo.product.application.usecase.ProductUseCase;
+import com.example.demo.product.domain.repository.ProductRepository;
+import com.example.demo.product.domain.model.Product;
+import com.example.demo.product.presentation.dto.request.ProductCreateRequest;
+import com.example.demo.product.presentation.dto.request.ProductUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,9 +17,9 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
-public class ProductService implements ProductUseCase {
+public class ProductApplicationService implements ProductUseCase {
 
-    private final ProductPersistencePort productPersistencePort;
+    private final ProductRepository productPersistencePort;
 
     @Override
     @Transactional

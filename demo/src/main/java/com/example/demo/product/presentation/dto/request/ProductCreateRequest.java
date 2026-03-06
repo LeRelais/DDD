@@ -1,4 +1,4 @@
-package com.example.demo.product.dto;
+package com.example.demo.product.presentation.dto.request;
 
 import java.math.BigDecimal;
 

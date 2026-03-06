@@ -1,7 +1,7 @@
-package com.example.demo.product.adapter.out.persistence;
+package com.example.demo.product.infrastructure.persistence;
 
-import com.example.demo.product.application.port.out.ProductPersistencePort;
-import com.example.demo.product.domain.Product;
+import com.example.demo.product.domain.repository.ProductRepository;
+import com.example.demo.product.domain.model.Product;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -9,11 +9,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public class ProductPersistenceAdapter implements ProductPersistencePort {
+public class ProductRepositoryAdapter implements ProductRepository {
 
     private final ProductJpaRepository productJpaRepository;
 
-    public ProductPersistenceAdapter(ProductJpaRepository productJpaRepository) {
+    public ProductRepositoryAdapter(ProductJpaRepository productJpaRepository) {
         this.productJpaRepository = productJpaRepository;
     }
 

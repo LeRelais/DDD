@@ -1,17 +1,15 @@
-package com.example.demo.product.adapter.in.web;
+package com.example.demo.product.presentation.controller;
 
-import com.example.demo.product.application.port.in.ProductUseCase;
-import com.example.demo.product.domain.Product;
-import com.example.demo.product.dto.ProductCreateRequest;
-import com.example.demo.product.dto.ProductUpdateRequest;
-import com.example.demo.product.application.service.ProductService;
+import com.example.demo.product.application.usecase.ProductUseCase;
+import com.example.demo.product.domain.model.Product;
+import com.example.demo.product.presentation.dto.request.ProductCreateRequest;
+import com.example.demo.product.presentation.dto.request.ProductUpdateRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
