@@ -1,11 +1,11 @@
-package com.example.demo.product.service;
+package com.example.demo.product.application.service;
 
+import com.example.demo.product.application.port.in.ProductUseCase;
+import com.example.demo.product.application.port.out.ProductPersistencePort;
 import com.example.demo.product.domain.Product;
 import com.example.demo.product.dto.ProductCreateRequest;
 import com.example.demo.product.dto.ProductUpdateRequest;
-import com.example.demo.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,14 +17,9 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
-public class ProductServiceImpl implements ProductService{
-    @Autowired
-    private ProductRepository productRepository;
+public class ProductService implements ProductUseCase {
 
-    // @RequiredArgsConstructor 없을 때
-//    public ProductServiceImpl(ProductRepository productRepository){
-//        this.productRepository = productRepository;
-//    }
+    private final ProductPersistencePort productPersistencePort;
 
     @Override
     @Transactional
@@ -38,18 +33,17 @@ public class ProductServiceImpl implements ProductService{
                 request.status(),
                 toUuid(request.creatorId(), "creatorId")
         );
-        return productRepository.save(product);
+        return productPersistencePort.save(product);
     }
 
     @Override
     public Product getById(UUID productId) {
-        Product product = findByIdOrThrow(productId);
-        return product;
+        return findByIdOrThrow(productId);
     }
 
     @Override
     public List<Product> getAll() {
-        return productRepository.findAll();
+        return productPersistencePort.findAll();
     }
 
     @Override
@@ -71,11 +65,11 @@ public class ProductServiceImpl implements ProductService{
     @Transactional
     public void delete(UUID productId) {
         Product product = findByIdOrThrow(productId);
-        productRepository.delete(product);
+        productPersistencePort.delete(product);
     }
 
     private Product findByIdOrThrow(UUID productId) {
-        return productRepository.findById(productId)
+        return productPersistencePort.findById(productId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
     }
 

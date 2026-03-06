@@ -1,13 +1,14 @@
-package com.example.demo.product.service;
+package com.example.demo.product.application.port.in;
 
 import com.example.demo.product.domain.Product;
 import com.example.demo.product.dto.ProductCreateRequest;
 import com.example.demo.product.dto.ProductUpdateRequest;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-public interface ProductService {
+public interface ProductUseCase {
     Product create(ProductCreateRequest request);
 
     Product getById(UUID productId);
