@@ -27,4 +27,8 @@ spring:
       path: /v3/api-docs
   logging:
     level:
-      com.example.demo.product.infrastructure.event: DEBUG
+      com.example.demo: DEBUG
+
+payment:
+  toss:
+    secret-key: ${TOSS_API_SECRET_KEY}
