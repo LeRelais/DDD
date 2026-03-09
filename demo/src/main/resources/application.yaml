@@ -11,6 +11,15 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:org/springframework/batch/core/schema-postgresql.sql
+      continue-on-error: true
+  batch:
+    job:
+      enabled: false
+
   springdoc:
     swagger-ui:
       path: /swagger-ui.html

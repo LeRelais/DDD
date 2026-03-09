@@ -5,9 +5,12 @@ import com.example.demo.member.application.usecase.MemberUseCase;
 import com.example.demo.member.domain.model.Member;
 import com.example.demo.member.domain.repository.MemberRepository;
 import com.example.demo.member.presentation.dto.request.CreateMemberRequest;
+import com.example.demo.member.presentation.dto.request.LoginMemberRequest;
 import com.example.demo.member.presentation.dto.request.UpdateMemberRequest;
 import com.example.demo.member.presentation.dto.response.MemberAdminResponse;
 import com.example.demo.member.presentation.dto.response.MemberResponse;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,14 +28,14 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MemberService implements MemberUseCase {
     public final MemberRepository memberRepository;
-
+    public final PasswordEncoder encoder = new BCryptPasswordEncoder();
     @Override
     @Transactional
     public MemberResponse save(CreateMemberRequest request, UUID actorId) {
         if (memberRepository.findByEmail(request.email()) != null) {
             throw new AlreadyExistException("이미 가입된 이메일입니다: " + request.email());
         }
-        if (memberRepository.findByPhone(request.phone()) != null) {
+        else if (memberRepository.findByPhone(request.phone()) != null) {
             throw new AlreadyExistException("이미 가입된 핸드폰입니다: " + request.email());
         }
         SecureRandom random = new SecureRandom();
@@ -45,8 +49,9 @@ public class MemberService implements MemberUseCase {
                 request.phone()
         );
 
+
+
         member.setSaltKey(Base64.getEncoder().encodeToString(saltkey));
-        PasswordEncoder encoder = new BCryptPasswordEncoder();
         member.setPassword(encoder.encode(request.password()+member.getSaltKey()));
 
         memberRepository.save(member);
@@ -83,6 +88,15 @@ public class MemberService implements MemberUseCase {
 
     }
 
+    @Override
+    public Boolean login(LoginMemberRequest request) {
+        Member member = memberRepository.findByEmail(request.email());
+        if(encoder.matches(request.password() + member.getSaltKey(), member.getPassword())){
+            return true;
+        }
+        return false;
+    }
+
     private MemberResponse changeMemberResponseType(Member member){
         return new MemberResponse(
           member.getId(),
@@ -104,12 +118,5 @@ public class MemberService implements MemberUseCase {
                 member.getModifyDt(),
                 member.getFlag()
         );
-    }
-
-    private String generateRandomSalt(){
-        SecureRandom random = new SecureRandom();
-        byte[] salt = new byte[10];
-        random.nextBytes(salt);
-        return Base64.getEncoder().encodeToString(salt).substring(0, 14);
     }
 }
