@@ -1,0 +1,11 @@
+package com.example.demo.payments.application.dto;
+
+public record PaymentFailCommand(
+        String orderId,
+        String paymentKey,
+        String errorCode,
+        String errorMessage,
+        Long amount,
+        String rawPayload
+) {
+}

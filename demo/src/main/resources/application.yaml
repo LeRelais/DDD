@@ -29,6 +29,6 @@ spring:
     level:
       com.example.demo: DEBUG
 
-payment:
+payments:
   toss:
     secret-key: ${TOSS_API_SECRET_KEY}
